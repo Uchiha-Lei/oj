@@ -7,6 +7,7 @@ import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.proj.ojbackend.constant.UserConstant;
 import com.proj.ojbackend.exception.BusinessException;
 import com.proj.ojbackend.exception.ErrorCode;
 import com.proj.ojbackend.exception.ThrowUtils;
@@ -25,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.proj.ojbackend.constont.UserConstant.USER_LOGIN_STATE;
+import static com.proj.ojbackend.constant.UserConstant.USER_LOGIN_STATE;
 
 /**
  * @author xl
@@ -161,6 +162,19 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         queryWrapper.like(StrUtil.isNotBlank(userProfile), "userProfile", userProfile);
         queryWrapper.orderBy(StrUtil.isNotEmpty(sortField), sortOrder.equals("ascend"), sortField);
         return queryWrapper;
+    }
+
+    @Override
+    public boolean isAdmin(HttpServletRequest httpServletRequest) {
+        ThrowUtils.throwIf(httpServletRequest == null, ErrorCode.PARAMS_ERROR, "请求参数有误，请重试");
+        Object userObj = httpServletRequest.getSession().getAttribute(USER_LOGIN_STATE);
+        User user = (User) userObj;
+        return isAdmin(user);
+    }
+
+    @Override
+    public boolean isAdmin(User user) {
+        return user != null && UserConstant.ADMIN_ROLE.equals(user.getUserRole());
     }
 }
 

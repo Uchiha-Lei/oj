@@ -11,10 +11,10 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
-* @author xl
-* @description 针对表【user(用户)】的数据库操作Service
-* @createDate 2025-10-14 21:32:55
-*/
+ * @author xl
+ * @description 针对表【user(用户)】的数据库操作Service
+ * @createDate 2025-10-14 21:32:55
+ */
 public interface UserService extends IService<User> {
 
     /**
@@ -93,4 +93,21 @@ public interface UserService extends IService<User> {
      * @return 返回一个QueryWrapper对象，用于构建数据库查询条件
      */
     QueryWrapper<User> getQueryWrapper(UserQueryRequest userQueryRequest);
+
+    /**
+     * 是否为管理员
+     *
+     * @param httpServletRequest HttpServletRequest对象，包含当前HTTP请求的所有信息
+     * @return true表示是管理员，false表示不是管理员
+     */
+    boolean isAdmin(HttpServletRequest httpServletRequest);
+
+    /**
+     * 是否为管理员
+     *
+     * @param user HttpServletRequest对象，包含当前HTTP请求的所有信息
+     * @return true表示是管理员，false表示不是管理员
+     */
+    boolean isAdmin(User user);
+
 }

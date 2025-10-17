@@ -10,7 +10,7 @@ public class PageRequest {
     /**
      * 当前页码
      */
-    private int page;
+    private int current;
 
     /**
      * 页面大小

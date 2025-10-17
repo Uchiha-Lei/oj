@@ -3,9 +3,11 @@ package com.proj.ojbackend.controller;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.proj.ojbackend.annotation.AuthCheck;
 import com.proj.ojbackend.common.BaseResponse;
 import com.proj.ojbackend.common.DeleteRequest;
 import com.proj.ojbackend.common.ResultUtils;
+import com.proj.ojbackend.constant.UserConstant;
 import com.proj.ojbackend.exception.ErrorCode;
 import com.proj.ojbackend.exception.ThrowUtils;
 import com.proj.ojbackend.model.dto.user.UserAddRequest;
@@ -104,6 +106,7 @@ public class UserController {
      * @return 新增用户ID
      */
     @PostMapping("/add")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Long> addUser(UserAddRequest userAddRequest, HttpServletRequest httpServletRequest) {
         ThrowUtils.throwIf(userAddRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
         ThrowUtils.throwIf(httpServletRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
@@ -124,6 +127,7 @@ public class UserController {
      * @return 删除成功
      */
     @PostMapping("/delete")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> deleteUser(DeleteRequest userDeleteRequest, HttpServletRequest httpServletRequest) {
         ThrowUtils.throwIf(userDeleteRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
         ThrowUtils.throwIf(httpServletRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
@@ -158,6 +162,7 @@ public class UserController {
      * @return 返回包含用户信息的BaseResponse对象
      */
     @GetMapping("/get")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<User> getUserById(Long id, HttpServletRequest httpServletRequest) {
         ThrowUtils.throwIf(id == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
         ThrowUtils.throwIf(httpServletRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
@@ -174,6 +179,7 @@ public class UserController {
      * @return BaseResponse<UserVO> 包含用户视图对象的响应结果
      */
     @GetMapping("/get/vo")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<UserVO> getUserVOById(long id, HttpServletRequest httpServletRequest) {
         BaseResponse<User> response = getUserById(id, httpServletRequest);
         User user = response.getData();
@@ -191,7 +197,7 @@ public class UserController {
     public BaseResponse<Page<User>> listUserByPage(@RequestBody UserQueryRequest userQueryRequest, HttpServletRequest httpServletRequest) {
         ThrowUtils.throwIf(userQueryRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
         ThrowUtils.throwIf(httpServletRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
-        long current = userQueryRequest.getPage();
+        long current = userQueryRequest.getCurrent();
         long size = userQueryRequest.getPageSize();
         Page<User> userPage = userService.page(new Page<>(current, size), userService.getQueryWrapper(userQueryRequest));
         return ResultUtils.success(userPage);
@@ -205,9 +211,10 @@ public class UserController {
      * @return 用户列表
      */
     @PostMapping("/list/page/vo")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<UserVO>> listUserVOByPage(@RequestBody UserQueryRequest userQueryRequest) {
         ThrowUtils.throwIf(userQueryRequest == null, ErrorCode.PARAMS_ERROR, "参数有误，请重试");
-        int current = userQueryRequest.getPage();
+        int current = userQueryRequest.getCurrent();
         int pageSize = userQueryRequest.getPageSize();
         Page<User> userPage = userService.page(new Page<>(current, pageSize),
                 userService.getQueryWrapper(userQueryRequest));
